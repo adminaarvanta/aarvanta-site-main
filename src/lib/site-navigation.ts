@@ -284,6 +284,8 @@ export const footerNav = {
   platform: [
     { label: "Overview", href: "/platform" },
     { label: "Products", href: "/products" },
+    { label: "Aarvanta OS", href: "https://aarvanta-os.vercel.app" },
+    { label: "Pricing", href: "/pricing" },
     { label: "AI Workforce", href: "/ai-workforce" },
     { label: "Features", href: "/features" },
   ],

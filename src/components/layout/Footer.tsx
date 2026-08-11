@@ -13,13 +13,27 @@ function FooterColumn({ title, links }: { title: string; links: { label: string;
       <Typography sx={{ color: colors.gold, fontWeight: 600, fontSize: "0.85rem", mb: 2 }}>
         {title}
       </Typography>
-      {links.map((link) => (
-        <Typography key={link.href + link.label} variant="body2" sx={{ mb: 1 }}>
-          <Link href={link.href} style={{ color: colors.textMuted, textDecoration: "none" }}>
-            {link.label}
-          </Link>
-        </Typography>
-      ))}
+      {links.map((link) => {
+        const external = /^https?:\/\//i.test(link.href);
+        return (
+          <Typography key={link.href + link.label} variant="body2" sx={{ mb: 1 }}>
+            {external ? (
+              <a
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: colors.textMuted, textDecoration: "none" }}
+              >
+                {link.label}
+              </a>
+            ) : (
+              <Link href={link.href} style={{ color: colors.textMuted, textDecoration: "none" }}>
+                {link.label}
+              </Link>
+            )}
+          </Typography>
+        );
+      })}
     </Grid>
   );
 }
