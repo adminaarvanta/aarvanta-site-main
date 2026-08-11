@@ -3,14 +3,21 @@
 import { Box, Typography } from "@mui/material";
 import SectionShell from "@/components/ui/sections/SectionShell";
 import NavButton from "@/components/ui/NavButton";
-import { pricingSection, pricingTiers } from "@/lib/content";
+import { aarvantaOs, pricingSection, pricingTiers } from "@/lib/content";
 import { colors } from "@/lib/theme";
 
 export default function HomePricingSection() {
+  const standardTiers = pricingTiers.filter((tier) => tier.id !== "enterprise");
+  const enterpriseTier = pricingTiers.find((tier) => tier.id === "enterprise");
+
   return (
     <SectionShell variant="tileGrid" id="pricing" maxWidth={false} containerSx={{ maxWidth: 1200 }}>
       <Box sx={{ textAlign: "center", mb: 6 }}>
         <Typography
+          component="a"
+          href={pricingSection.productHref}
+          target="_blank"
+          rel="noopener noreferrer"
           sx={{
             color: colors.gold,
             fontWeight: 700,
@@ -18,9 +25,12 @@ export default function HomePricingSection() {
             letterSpacing: "0.16em",
             textTransform: "uppercase",
             mb: 2,
+            display: "inline-block",
+            textDecoration: "none",
+            "&:hover": { color: colors.goldDark },
           }}
         >
-          Pricing
+          {pricingSection.eyebrow}
         </Typography>
         <Typography
           component="h2"
@@ -34,22 +44,24 @@ export default function HomePricingSection() {
         >
           {pricingSection.headline}
         </Typography>
-        <Typography sx={{ color: colors.textMuted }}>{pricingSection.disclaimer}</Typography>
+        <Typography sx={{ color: colors.textMuted, maxWidth: 560, mx: "auto" }}>
+          {pricingSection.disclaimer}
+        </Typography>
       </Box>
 
       <Box
         sx={{
           display: "grid",
-          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "1fr 1.15fr 1fr 1fr" },
+          gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(4, 1fr)" },
           gap: 2,
           alignItems: "stretch",
         }}
       >
-        {pricingTiers.map((tier) => {
+        {standardTiers.map((tier) => {
           const featured = Boolean(tier.highlighted);
           return (
             <Box
-              key={tier.name}
+              key={tier.id ?? tier.name}
               sx={{
                 p: { xs: 3, md: featured ? 4 : 3 },
                 bgcolor: featured ? colors.deepNavy : colors.cream,
@@ -58,7 +70,6 @@ export default function HomePricingSection() {
                 display: "flex",
                 flexDirection: "column",
                 minHeight: featured ? { lg: 420 } : 320,
-                order: { lg: featured ? 0 : undefined },
               }}
             >
               {featured && (
@@ -83,9 +94,11 @@ export default function HomePricingSection() {
                 >
                   {tier.price}
                 </Typography>
-                {tier.period && (
+                {tier.period ? (
                   <Typography sx={{ fontSize: "0.85rem", opacity: 0.8 }}>{tier.period}</Typography>
-                )}
+                ) : tier.price === "£0" ? (
+                  <Typography sx={{ fontSize: "0.85rem", opacity: 0.8 }}>forever</Typography>
+                ) : null}
               </Box>
               <Typography
                 sx={{
@@ -112,16 +125,70 @@ export default function HomePricingSection() {
                 ))}
               </Box>
               <NavButton
-                href="/book-demo"
+                href={tier.href}
                 variant={featured ? "outlined" : "contained"}
                 color={featured ? "secondary" : "primary"}
                 fullWidth
               >
-                {tier.name === "Enterprise" ? "Let's Talk" : "Start Free Trial"}
+                {tier.cta}
               </NavButton>
             </Box>
           );
         })}
+      </Box>
+
+      {enterpriseTier ? (
+        <Box
+          sx={{
+            mt: 3,
+            p: { xs: 3, md: 4 },
+            display: "flex",
+            flexDirection: { xs: "column", md: "row" },
+            alignItems: { md: "center" },
+            justifyContent: "space-between",
+            gap: 3,
+            bgcolor: colors.cream,
+            border: `1px solid ${colors.borderNavy}`,
+          }}
+        >
+          <Box sx={{ flex: 1 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.25rem", mb: 0.5 }}>
+              {enterpriseTier.name}
+            </Typography>
+            <Typography sx={{ color: colors.textMuted, mb: 2, maxWidth: 560 }}>
+              {enterpriseTier.description}
+            </Typography>
+            <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2 }}>
+              {enterpriseTier.features.map((feature) => (
+                <Typography
+                  key={feature}
+                  sx={{
+                    fontSize: "0.85rem",
+                    color: colors.textMuted,
+                    borderLeft: `2px solid ${colors.gold}`,
+                    pl: 1.5,
+                  }}
+                >
+                  {feature}
+                </Typography>
+              ))}
+            </Box>
+          </Box>
+          <Box sx={{ display: "flex", flexDirection: "column", alignItems: { xs: "stretch", md: "flex-end" }, gap: 1.5 }}>
+            <Typography className="font-serif" sx={{ fontSize: "2rem", fontWeight: 600 }}>
+              {enterpriseTier.price}
+            </Typography>
+            <NavButton href={enterpriseTier.href} variant="contained" color="primary">
+              {enterpriseTier.cta}
+            </NavButton>
+          </Box>
+        </Box>
+      ) : null}
+
+      <Box sx={{ textAlign: "center", mt: 5 }}>
+        <NavButton href={aarvantaOs.pricingUrl} variant="outlined" color="primary" size="large">
+          View Aarvanta OS pricing
+        </NavButton>
       </Box>
     </SectionShell>
   );

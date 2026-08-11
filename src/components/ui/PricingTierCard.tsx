@@ -1,14 +1,18 @@
 import { Box, Typography } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
+import NavButton from "@/components/ui/NavButton";
 import { colors } from "@/lib/theme";
 
 export type PricingTier = {
+  id?: string;
   name: string;
   description: string;
   features: string[];
   highlighted?: boolean;
   price?: string;
   period?: string;
+  cta?: string;
+  href?: string;
 };
 
 export default function PricingTierCard({ tier }: { tier: PricingTier }) {
@@ -53,6 +57,10 @@ export default function PricingTierCard({ tier }: { tier: PricingTier }) {
         {tier.period ? (
           <Typography sx={{ fontSize: "0.85rem", color: highlighted ? "rgba(255,255,255,0.8)" : colors.textMuted }}>
             {tier.period}
+          </Typography>
+        ) : tier.price === "£0" ? (
+          <Typography sx={{ fontSize: "0.85rem", color: highlighted ? "rgba(255,255,255,0.8)" : colors.textMuted }}>
+            forever
           </Typography>
         ) : null}
       </Box>
@@ -99,6 +107,18 @@ export default function PricingTierCard({ tier }: { tier: PricingTier }) {
           </Box>
         ))}
       </Box>
+
+      {tier.href && tier.cta ? (
+        <NavButton
+          href={tier.href}
+          variant={highlighted ? "outlined" : "contained"}
+          color={highlighted ? "secondary" : "primary"}
+          fullWidth
+          sx={{ mt: 3 }}
+        >
+          {tier.cta}
+        </NavButton>
+      ) : null}
     </Box>
   );
 }

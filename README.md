@@ -30,7 +30,7 @@ Open [http://localhost:3000](http://localhost:3000).
 | `/industries` | Industry-specific use cases |
 | `/partner-program` | White-label partner program |
 | `/case-studies` | Business outcome highlights |
-| `/pricing` | Tier structure (custom pricing) |
+| `/pricing` | Aarvanta OS plans (Free, Launch, Growth, Scale, Enterprise) |
 | `/blog` | Operational insights and guides |
 | `/contact` | Contact form |
 | `/book-demo` | Demo booking form |
