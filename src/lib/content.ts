@@ -186,14 +186,14 @@ export const trustSection = {
 export const trustLogos = trustSection.logos;
 export const trustBarText = "Trusted by growing businesses";
 
-/** Public marketing site for the Aarvanta OS product app */
+/** Public product app — always use the production domain, not a Vercel preview URL */
 export const aarvantaOs = {
   name: "Aarvanta OS",
-  url: "https://aarvanta-os.vercel.app",
-  pricingUrl: "https://aarvanta-os.vercel.app/pricing",
-  startUrl: "https://aarvanta-os.vercel.app/dashboard",
-  billingUrl: "https://aarvanta-os.vercel.app/billing",
-  contactUrl: "https://aarvanta-os.vercel.app/contact",
+  url: "https://os.aarvanta.co",
+  pricingUrl: "https://os.aarvanta.co/pricing",
+  startUrl: "https://os.aarvanta.co/dashboard",
+  billingUrl: "https://os.aarvanta.co/billing",
+  contactUrl: "https://os.aarvanta.co/contact",
 };
 
 export const pricingSection = {
