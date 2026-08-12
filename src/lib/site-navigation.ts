@@ -284,7 +284,8 @@ export const footerNav = {
   platform: [
     { label: "Overview", href: "/platform" },
     { label: "Products", href: "/products" },
-    { label: "Aarvanta OS", href: "https://os.aarvanta.co" },    { label: "Pricing", href: "/pricing" },
+    { label: "Aarvanta OS", href: "https://os.aarvanta.co" },
+    { label: "Pricing", href: "/pricing" },
     { label: "AI Workforce", href: "/ai-workforce" },
     { label: "Features", href: "/features" },
   ],
