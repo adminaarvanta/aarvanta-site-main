@@ -1,5 +1,5 @@
-/** Homepage + marketing content — AI Operating System brief */
 
+/** Homepage + marketing content — AI Operating System brief */
 export const siteConfig = {
   name: "AARVANTA",
   tagline: "One AI Operating System for Your Entire Business",
@@ -206,7 +206,8 @@ export const pricingSection = {
 };
 
 /** Synced with Aarvanta OS plan catalog (adminaarvanta/aarvanta-os). */
-export const pricingTiers = [
+//below line is changed. now POUND will be the defualt object. other countries will use its in-heritance. export const pricingTiers = [
+const defaultPricingTiers = [
   {
     id: "free",
     name: "Free",
@@ -290,7 +291,89 @@ export const pricingTiers = [
     href: aarvantaOs.contactUrl,
   },
 ];
+//below line is new, regionalpricing. so, the country price is only changed. not whole card.
 
+export type countryCode =
+  | "GB"
+  | "IN"
+  | "PK"
+  | "NG"
+  | "ZA"
+  | "GH"
+  | "KE"
+  | "IT";
+
+type RegionalPlanId = "free" | "starter" | "growth" | "scale";
+
+type RegionalPriceSet = Record<RegionalPlanId, string>;
+
+export const regionalPricing: Record<
+  Exclude<countryCode, "GB">,
+  RegionalPriceSet
+> = {
+  IN: {
+    free: "₹0",
+    starter: "₹1,999",
+    growth: "₹4,999",
+    scale: "₹11,999",
+  },
+
+  PK: {
+    free: "PKR 0",
+    starter: "PKR 5,999",
+    growth: "PKR 14,999",
+    scale: "PKR 34,999",
+  },
+
+  NG: {
+    free: "₦0",
+    starter: "₦19,999",
+    growth: "₦49,999",
+    scale: "₦119,999",
+  },
+
+  ZA: {
+    free: "R0",
+    starter: "ZAR 3,288",
+    growth: "ZAR 7,702",
+    scale: "ZAR 15,425",
+  },
+
+  GH: {
+    free: "GH₵0",
+    starter: "GH₵ 2,320",
+    growth: "GH₵ 5,435",
+    scale: "GH₵ 10,885",
+  },
+
+  KE: {
+    free: "KSh 0",
+    starter: "KSh 25,863",
+    growth: "KSh 60,579",
+    scale: "KSh 121,332",
+  },
+
+  IT: {
+    free: "€0",
+    starter: "€19",
+    growth: "€49",
+    scale: "€119",
+  },
+};
+
+export function getPricingTiers(countryCode: countryCode = "GB") {
+  const countryPrices =
+    countryCode === "GB" ? undefined : regionalPricing[countryCode];
+
+  return defaultPricingTiers.map((tier) => ({
+    ...tier,
+    price:
+      countryPrices?.[tier.id as RegionalPlanId] ?? tier.price,
+  }));
+}
+export const pricingTiers = getPricingTiers("GB");
+
+//heesan end here... 
 export const finalCta = {
   headline: "Ready to Run Your Business Smarter?",
   body: "Join businesses replacing disconnected software with one intelligent operating system.",
