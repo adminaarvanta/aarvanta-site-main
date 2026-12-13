@@ -1,26 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import {
-  Box,
-  Button,
-  FormControl,
-  Grid,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-  Typography,
-  Alert,
-  CircularProgress,
-} from "@mui/material";
-import {
-  serviceOptions,
-  teamSizeOptions,
-  industryOptions,
-} from "@/lib/content";
+import { useState, type FormEvent } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { serviceOptions, teamSizeOptions, industryOptions } from "@/lib/content";
 import { submitLeadForm } from "@/lib/submitForm";
-import { colors } from "@/lib/theme";
+import { Arrow } from "@/components/cinematic/bits";
 
 interface ContactFormProps {
   submitLabel?: string;
@@ -29,38 +13,45 @@ interface ContactFormProps {
 }
 
 export default function ContactForm({
-  submitLabel = "Schedule a Strategy Call",
+  submitLabel = "Schedule a strategy call",
   showTeamSize = true,
   formSubject = "New contact enquiry — aarvanta.co",
 }: ContactFormProps) {
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
+    const get = (k: string) => String(data.get(k) ?? "").trim();
 
-    // Honeypot
-    if (String(data.get("_honey") ?? "").trim()) {
+    if (get("_honey")) {
       setStatus("success");
+      return;
+    }
+    const missing = ["name", "company", "email", "industry", "services", "message"].filter((k) => !get(k));
+    if (missing.length || !/^\S+@\S+\.\S+$/.test(get("email"))) {
+      setStatus("error");
+      setErrorMessage(
+        missing.length ? "Please fill in the fields marked with a gold star." : "Please enter a valid email address.",
+      );
       return;
     }
 
     setStatus("loading");
     setErrorMessage("");
-
     const result = await submitLeadForm(
       {
-        name: String(data.get("name") ?? ""),
-        company: String(data.get("company") ?? ""),
-        email: String(data.get("email") ?? ""),
-        phone: String(data.get("phone") ?? ""),
-        industry: String(data.get("industry") ?? ""),
-        services: String(data.get("services") ?? ""),
-        teamSize: String(data.get("teamSize") ?? ""),
-        message: String(data.get("message") ?? ""),
-        _honey: String(data.get("_honey") ?? ""),
+        name: get("name"),
+        company: get("company"),
+        email: get("email"),
+        phone: get("phone"),
+        industry: get("industry"),
+        services: get("services"),
+        teamSize: get("teamSize"),
+        message: get("message"),
+        _honey: get("_honey"),
       },
       { subject: formSubject },
     );
@@ -74,127 +65,105 @@ export default function ContactForm({
     }
   };
 
-  if (status === "success") {
-    return (
-      <Alert severity="success" sx={{ borderRadius: "12px" }}>
-        Thank you for reaching out. Our team will contact you within 24 hours.
-      </Alert>
-    );
-  }
-
   return (
-    <Box component="form" onSubmit={handleSubmit} noValidate>
-      {/* Honeypot — hidden from users */}
-      <Box
-        aria-hidden
-        sx={{ position: "absolute", left: -9999, opacity: 0, height: 0, overflow: "hidden" }}
-      >
-        <TextField tabIndex={-1} autoComplete="off" name="_honey" label="Website" />
-      </Box>
-
-      <Grid container spacing={2.5}>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField fullWidth required label="Name" name="name" variant="outlined" />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField fullWidth required label="Company" name="company" variant="outlined" />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
-            fullWidth
-            required
-            type="email"
-            label="Email"
-            name="email"
-            autoComplete="email"
-            variant="outlined"
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <TextField
-            fullWidth
-            type="tel"
-            label="Phone"
-            name="phone"
-            autoComplete="tel"
-            variant="outlined"
-          />
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <FormControl fullWidth required>
-            <InputLabel>Industry</InputLabel>
-            <Select label="Industry" name="industry" defaultValue="">
-              {industryOptions.map((ind) => (
-                <MenuItem key={ind} value={ind}>
-                  {ind}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid size={{ xs: 12, sm: 6 }}>
-          <FormControl fullWidth required>
-            <InputLabel>Services Interested In</InputLabel>
-            <Select label="Services Interested In" name="services" defaultValue="">
-              {serviceOptions.map((service) => (
-                <MenuItem key={service} value={service}>
-                  {service}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        </Grid>
-        {showTeamSize && (
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <FormControl fullWidth>
-              <InputLabel>Team Size</InputLabel>
-              <Select label="Team Size" name="teamSize" defaultValue="">
-                {teamSizeOptions.map((size) => (
-                  <MenuItem key={size} value={size}>
-                    {size}
-                  </MenuItem>
+    <AnimatePresence mode="wait">
+      {status === "success" ? (
+        <motion.div key="done" className="cx-done" role="status" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }}>
+          <b>✓</b>
+          <p>Thank you for reaching out. Our team will contact you within one working day.</p>
+        </motion.div>
+      ) : (
+        <motion.form key="form" onSubmit={handleSubmit} noValidate initial={{ opacity: 1 }} exit={{ opacity: 0, y: -10 }}>
+          <input className="cx-hp" tabIndex={-1} autoComplete="off" name="_honey" aria-hidden="true" />
+          <div className="cx-fields">
+            <div>
+              <label htmlFor="cf-name">
+                Name <em>*</em>
+              </label>
+              <input id="cf-name" name="name" autoComplete="name" required />
+            </div>
+            <div>
+              <label htmlFor="cf-company">
+                Company <em>*</em>
+              </label>
+              <input id="cf-company" name="company" autoComplete="organization" required />
+            </div>
+            <div>
+              <label htmlFor="cf-email">
+                Email <em>*</em>
+              </label>
+              <input id="cf-email" name="email" type="email" autoComplete="email" required />
+            </div>
+            <div>
+              <label htmlFor="cf-phone">Phone</label>
+              <input id="cf-phone" name="phone" type="tel" autoComplete="tel" />
+            </div>
+            <div>
+              <label htmlFor="cf-industry">
+                Industry <em>*</em>
+              </label>
+              <select id="cf-industry" name="industry" defaultValue="" required>
+                <option value="" disabled>
+                  Choose one
+                </option>
+                {industryOptions.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
                 ))}
-              </Select>
-            </FormControl>
-          </Grid>
-        )}
-        <Grid size={{ xs: 12 }}>
-          <TextField
-            fullWidth
-            required
-            multiline
-            rows={4}
-            label="Message"
-            name="message"
-            variant="outlined"
-          />
-        </Grid>
-        {status === "error" && (
-          <Grid size={{ xs: 12 }}>
-            <Alert severity="error" sx={{ borderRadius: "12px" }}>
-              {errorMessage}
-            </Alert>
-          </Grid>
-        )}
-        <Grid size={{ xs: 12 }}>
-          <Button
-            type="submit"
-            variant="contained"
-            color="primary"
-            size="large"
-            disabled={status === "loading"}
-            startIcon={status === "loading" ? <CircularProgress size={18} color="inherit" /> : undefined}
-          >
-            {status === "loading" ? "Sending…" : submitLabel}
-          </Button>
-          <Typography
-            variant="caption"
-            sx={{ display: "block", mt: 2, color: colors.textSecondary }}
-          >
-            We respect your privacy. Your information will never be shared.
-          </Typography>
-        </Grid>
-      </Grid>
-    </Box>
+              </select>
+            </div>
+            <div>
+              <label htmlFor="cf-services">
+                Interested in <em>*</em>
+              </label>
+              <select id="cf-services" name="services" defaultValue="" required>
+                <option value="" disabled>
+                  Choose one
+                </option>
+                {serviceOptions.map((o) => (
+                  <option key={o} value={o}>
+                    {o}
+                  </option>
+                ))}
+              </select>
+            </div>
+            {showTeamSize ? (
+              <div>
+                <label htmlFor="cf-team">Team size</label>
+                <select id="cf-team" name="teamSize" defaultValue="">
+                  <option value="">Choose one</option>
+                  {teamSizeOptions.map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+            <div className="full">
+              <label htmlFor="cf-message">
+                Message <em>*</em>
+              </label>
+              <textarea id="cf-message" name="message" required placeholder="Tell us what you'd like to set up or replace." />
+            </div>
+            {status === "error" && errorMessage ? (
+              <div className="full cx-alert err" role="alert">
+                {errorMessage}
+              </div>
+            ) : null}
+            <div className="full">
+              <button type="submit" className="pill pill-pri pill-block" disabled={status === "loading"}>
+                {status === "loading" ? "Sending…" : submitLabel}
+                <span className="pill-ico">
+                  <Arrow />
+                </span>
+              </button>
+              <p className="fine">We respect your privacy. Your details are never shared.</p>
+            </div>
+          </div>
+        </motion.form>
+      )}
+    </AnimatePresence>
   );
 }

@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Box, Typography, Chip } from "@mui/material";
-import { colors } from "@/lib/theme";
+import { Arrow } from "@/components/cinematic/bits";
+import { formatDate } from "@/lib/format";
 
 interface BlogPostCardProps {
   slug: string;
@@ -12,65 +12,25 @@ interface BlogPostCardProps {
   date: string;
 }
 
-export default function BlogPostCard({
-  slug,
-  title,
-  excerpt,
-  category,
-  date,
-}: BlogPostCardProps) {
+export default function BlogPostCard({ slug, title, excerpt, category, date }: BlogPostCardProps) {
   return (
-    <Link href={`/blog/${slug}`} style={{ textDecoration: "none" }}>
-      <Box
-        sx={{
-          display: "block",
-          p: 4,
-          height: "100%",
-          borderRadius: "16px",
-          bgcolor: colors.cream,
-          border: `1px solid ${colors.borderNavy}`,
-          transition: "all 0.3s ease",
-          "&:hover": {
-            borderColor: colors.gold,
-            transform: "translateY(-2px)",
-            boxShadow: colors.cardShadow,
-          },
-        }}
-      >
-        <Box sx={{ display: "flex", gap: 2, mb: 2, alignItems: "center" }}>
-          <Chip
-            label={category}
-            size="small"
-            sx={{
-              bgcolor: colors.goldTint,
-              color: colors.primary,
-              fontWeight: 600,
-              fontSize: "0.75rem",
-            }}
-          />
-          <Typography variant="caption" sx={{ color: colors.textSecondary }}>
-            {new Date(date).toLocaleDateString("en-GB", {
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })}
-          </Typography>
-        </Box>
-        <Typography
-          variant="h5"
-          sx={{
-            color: colors.textDark,
-            mb: 2,
-            fontSize: "1.25rem",
-            lineHeight: 1.4,
-          }}
-        >
-          {title}
-        </Typography>
-        <Typography sx={{ color: colors.textSecondary, lineHeight: 1.7 }}>
-          {excerpt}
-        </Typography>
-      </Box>
+    <Link href={`/blog/${slug}`} className="cx-post">
+      <span className="art" aria-hidden="true">
+        <i />
+        <i />
+        <span>{category}</span>
+      </span>
+      <span className="body">
+        <span className="meta">
+          <b>{category}</b>
+          {formatDate(date)}
+        </span>
+        <h3>{title}</h3>
+        <p>{excerpt}</p>
+        <span className="more">
+          Read the article <Arrow />
+        </span>
+      </span>
     </Link>
   );
 }

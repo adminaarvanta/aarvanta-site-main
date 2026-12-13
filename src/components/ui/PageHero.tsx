@@ -1,7 +1,10 @@
 "use client";
 
-import { Box, Container, Typography } from "@mui/material";
-import { colors } from "@/lib/theme";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import { EASE } from "@/components/cinematic/bits";
+import Constellation from "@/components/cinematic/Constellation";
+import { Crumbs, HeroTitle } from "@/components/site/blocks";
 
 export type PageHeroMode = "marketing" | "hub" | "editorial";
 
@@ -11,88 +14,60 @@ interface PageHeroProps {
   children?: React.ReactNode;
   mode?: PageHeroMode;
   eyebrow?: string;
+  /** Words at the end of the title to set in gold (defaults to an automatic split). */
+  accent?: string;
 }
 
-export default function PageHero({
-  title,
-  subtitle,
-  children,
-  mode = "marketing",
-  eyebrow,
-}: PageHeroProps) {
-  const isHub = mode === "hub";
-  const isEditorial = mode === "editorial";
+const ACRONYMS = new Set(["ai", "api", "crm", "dpa", "faq", "gdpr", "hr", "ielts", "os", "sms", "seo"]);
+
+const pretty = (seg: string) =>
+  seg
+    .split("-")
+    .map((w, i) => (ACRONYMS.has(w) ? w.toUpperCase() : i === 0 ? w[0].toUpperCase() + w.slice(1) : w))
+    .join(" ");
+
+/** Inner-page hero: animated white backdrop, breadcrumbs, serif + gold title, optional actions. */
+export default function PageHero({ title, subtitle, children, mode = "marketing", eyebrow, accent }: PageHeroProps) {
+  const pathname = usePathname() ?? "/";
+  const segs = pathname.replace(/^\/|\/$/g, "").split("/").filter(Boolean);
+  const crumbs = segs.map((s, i) => ({
+    label: pretty(s),
+    href: i === segs.length - 1 ? undefined : `/${segs.slice(0, i + 1).join("/")}`,
+  }));
 
   return (
-    <Box
-      className={isHub ? "section-navy" : isEditorial ? undefined : "section-glass"}
-      sx={{
-        pt: { xs: 8, md: 12 },
-        pb: { xs: 6, md: 8 },
-        borderBottom: isHub ? "none" : `1px solid ${colors.border}`,
-        ...(isHub
-          ? {
-              bgcolor: colors.deepNavy,
-              background: `radial-gradient(ellipse 60% 50% at 90% 10%, rgba(212,175,55,0.16) 0%, transparent 50%), linear-gradient(160deg, ${colors.deepNavy} 0%, ${colors.primary} 60%, ${colors.navyMid} 100%)`,
-            }
-          : isEditorial
-            ? { bgcolor: colors.cream }
-            : {}),
-      }}
-    >
-      <Container
-        maxWidth={isEditorial ? "md" : "lg"}
-        sx={{
-          px: { xs: 2, md: 3 },
-          ...(isEditorial ? { maxWidth: 760 } : {}),
-        }}
-      >
-        {(eyebrow || isEditorial) && (
-          <Typography
-            sx={{
-              color: colors.gold,
-              fontWeight: 700,
-              fontSize: "0.8rem",
-              letterSpacing: "0.12em",
-              textTransform: "uppercase",
-              mb: 2,
-            }}
-          >
-            {eyebrow ?? "AARVANTA"}
-          </Typography>
+    <section className={`cx-phero ${mode}`}>
+      <div className="ph-bg" aria-hidden="true">
+        <i className="ph-orb a" />
+        <i className="ph-orb b" />
+        <i className="ph-grid" />
+        {mode === "hub" ? (
+          <Constellation />
+        ) : (
+          <span className="ph-rings">
+            <i />
+            <i />
+            <i />
+          </span>
         )}
-        <Typography
-          component="h1"
-          className={isEditorial ? "font-serif" : undefined}
-          sx={{
-            fontSize: {
-              xs: "2rem",
-              md: isEditorial ? "2.5rem" : "2.75rem",
-            },
-            fontWeight: isEditorial ? 700 : 800,
-            lineHeight: 1.15,
-            letterSpacing: "-0.02em",
-            mb: subtitle ? 2 : 0,
-            color: isHub ? colors.white : colors.textDark,
-            maxWidth: isEditorial ? 640 : 720,
-          }}
-        >
-          {title}
-        </Typography>
-        {subtitle && (
-          <Typography
-            sx={{
-              fontSize: { xs: "1rem", md: "1.125rem" },
-              color: isHub ? "rgba(255,255,255,0.78)" : colors.textMuted,
-              maxWidth: 640,
-              lineHeight: 1.7,
-            }}
-          >
+      </div>
+      <div className={`cx-wrap ${mode === "editorial" ? "narrow" : ""}`}>
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }}>
+          <Crumbs items={crumbs} />
+          {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
+        </motion.div>
+        <HeroTitle title={title} accent={accent} />
+        {subtitle ? (
+          <motion.p className="sub" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.45, ease: EASE }}>
             {subtitle}
-          </Typography>
-        )}
-        {children}
-      </Container>
-    </Box>
+          </motion.p>
+        ) : null}
+        {children ? (
+          <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.6, ease: EASE }}>
+            {children}
+          </motion.div>
+        ) : null}
+      </div>
+    </section>
   );
 }

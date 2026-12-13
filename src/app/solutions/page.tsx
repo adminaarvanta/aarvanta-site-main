@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Box, Typography } from "@mui/material";
 import PageHero from "@/components/ui/PageHero";
 import SectionShell from "@/components/ui/sections/SectionShell";
-import SectionHeader from "@/components/ui/sections/SectionHeader";
-import { featureGrid, ecosystemFlow } from "@/lib/content";
-import { colors } from "@/lib/theme";
+import LinkTile from "@/components/ui/sections/LinkTile";
+import { CtaBand, PillLink, SectionHead, Stagger, StaggerItem } from "@/components/site/blocks";
+import { aarvantaOs, ecosystemFlow, featureGrid, solutions } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Solutions",
@@ -12,78 +11,82 @@ export const metadata: Metadata = {
     "Complete AI business infrastructure — lead systems, communication, operations, and websites in one connected ecosystem.",
 };
 
+const SOLUTION_LINKS: Record<string, string> = {
+  Startups: "/solutions/startups",
+  SMEs: "/solutions/enterprise",
+  Agencies: "/solutions/agencies",
+  Consultants: "/contact",
+};
+
 export default function SolutionsPage() {
   return (
     <>
       <PageHero
-        mode="marketing"
         eyebrow="Solutions"
         title="Complete AI Business Infrastructure."
         subtitle="One intelligent ecosystem that replaces fragmented software with connected systems designed to scale."
-      />
+      >
+        <div className="cx-acts">
+          <PillLink href={aarvantaOs.startUrl}>Start free</PillLink>
+          <PillLink href="/book-demo" variant="ghost" icon={false}>
+            Book a demo
+          </PillLink>
+        </div>
+      </PageHero>
 
-      <SectionShell variant="splitRail" maxWidth={false} containerSx={{ maxWidth: 1100 }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-            gap: 0,
-            borderRadius: 3,
-            overflow: "hidden",
-            border: `1px solid ${colors.borderNavy}`,
-          }}
-        >
-          {featureGrid.map((solution, index) => (
-            <Box
-              key={solution.title}
-              sx={{
-                p: { xs: 3.5, md: 4 },
-                borderRight: {
-                  md: index % 2 === 0 ? `1px solid ${colors.borderNavy}` : "none",
-                },
-                borderBottom: {
-                  xs: index < featureGrid.length - 1 ? `1px solid ${colors.borderNavy}` : "none",
-                  md: index < featureGrid.length - 2 ? `1px solid ${colors.borderNavy}` : "none",
-                },
-                borderLeft: index % 2 === 0 ? `3px solid ${colors.gold}` : "none",
-              }}
-            >
-              <Typography sx={{ fontWeight: 800, fontSize: "1.15rem", color: colors.textDark, mb: 1.5 }}>
-                {solution.title}
-              </Typography>
-              <Typography sx={{ color: colors.textMuted, lineHeight: 1.8 }}>
-                {solution.description}
-              </Typography>
-            </Box>
+      <SectionShell>
+        <SectionHead eyebrow="What changes" title="Outcomes you feel in week one." accent="in week one." />
+        <Stagger className="cx-grid c2">
+          {featureGrid.map((f, i) => (
+            <StaggerItem key={f.title}>
+              <div className="cx-box" style={{ height: "100%" }}>
+                <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{f.title}</h3>
+                <p>{f.description}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </Box>
+        </Stagger>
       </SectionShell>
 
-      <SectionShell variant="navy" maxWidth="md">
-        <SectionHeader light title="How It All Connects" />
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center" }}>
+      <SectionShell variant="mist">
+        <SectionHead
+          eyebrow="How it all connects"
+          title="From first visit to repeat customer."
+          accent="repeat customer."
+          subtitle="Every step runs on the same data and the same AI layer, so nothing is typed twice and nothing falls through."
+          center
+        />
+        <Stagger className="cx-flow">
           {ecosystemFlow.map((step, i) => (
-            <Box key={step} sx={{ textAlign: "center" }}>
-              <Typography
-                sx={{
-                  px: 4,
-                  py: 1.5,
-                  borderRadius: 2,
-                  bgcolor: i === 0 ? colors.gold : "rgba(255,255,255,0.08)",
-                  color: i === 0 ? colors.deepNavy : colors.white,
-                  fontWeight: 700,
-                  display: "inline-block",
-                  border: i === 0 ? "none" : "1px solid rgba(255,255,255,0.12)",
-                }}
-              >
-                {step}
-              </Typography>
-              {i < ecosystemFlow.length - 1 && (
-                <Typography sx={{ color: colors.gold, my: 0.5, fontWeight: 700 }}>↓</Typography>
-              )}
-            </Box>
+            <StaggerItem key={step} className={`cx-flow-step ${i === 0 ? "first" : ""}`}>
+              <i className="pulse" style={{ animationDelay: `${i * 0.6}s` }} aria-hidden="true" />
+              <small>{String(i + 1).padStart(2, "0")}</small>
+              {step}
+            </StaggerItem>
           ))}
-        </Box>
+        </Stagger>
+      </SectionShell>
+
+      <SectionShell>
+        <SectionHead eyebrow="Who it's for" title="Built for the way you work." accent="the way you work." />
+        <Stagger className="cx-grid c4">
+          {solutions.map((s, i) => (
+            <StaggerItem key={s.title}>
+              <LinkTile label={s.title} description={s.description} href={SOLUTION_LINKS[s.title] ?? "/contact"} tags={s.products} index={i} featured={i === 0} />
+            </StaggerItem>
+          ))}
+        </Stagger>
+      </SectionShell>
+
+      <SectionShell maxWidth="lg">
+        <CtaBand
+          title="Replace ten tools with one."
+          accent="with one."
+          body="Start free on Aarvanta OS. Bring your team over when you're ready."
+          primary={{ label: "Start free", href: aarvantaOs.startUrl }}
+          secondary={{ label: "Talk to us", href: "/contact" }}
+        />
       </SectionShell>
     </>
   );

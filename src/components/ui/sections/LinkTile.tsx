@@ -1,70 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { Box, Typography } from "@mui/material";
-import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
-import { colors } from "@/lib/theme";
+import type { ReactNode } from "react";
+import { Arrow } from "@/components/cinematic/bits";
+import { spotlight } from "@/components/site/blocks";
 
 type LinkTileProps = {
   label: string;
   href: string;
   description?: string;
   featured?: boolean;
+  index?: number;
+  tags?: string[];
+  badge?: string;
 };
 
-export default function LinkTile({ label, href, description, featured }: LinkTileProps) {
+/** Link card: lifts on hover, gold spotlight follows the cursor, arrow turns navy/gold. */
+export default function LinkTile({ label, href, description, featured, index, tags, badge }: LinkTileProps) {
+  const cls = `cx-tile ${featured ? "feat" : ""}`;
+  const body: ReactNode = (
+    <>
+      {featured ? (
+        <span className="orbit" aria-hidden="true">
+          <i />
+          <i />
+        </span>
+      ) : null}
+      <span className="top">
+        {typeof index === "number" ? (
+          <span className="num">{String(index + 1).padStart(2, "0")}</span>
+        ) : badge ? (
+          <span className="badge">{badge}</span>
+        ) : (
+          <span />
+        )}
+        <span className="arr" aria-hidden="true">
+          <Arrow />
+        </span>
+      </span>
+      <h3>{label}</h3>
+      {description ? <p>{description}</p> : null}
+      {tags?.length ? (
+        <span className="tags">
+          {tags.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </span>
+      ) : null}
+    </>
+  );
+
+  if (/^https?:\/\//i.test(href)) {
+    return (
+      <a href={href} className={cls} onPointerMove={spotlight} target="_blank" rel="noopener noreferrer">
+        {body}
+      </a>
+    );
+  }
   return (
-    <Box
-      component={Link}
-      href={href}
-      sx={{
-        display: "block",
-        p: 3,
-        height: "100%",
-        bgcolor: featured ? colors.primary : colors.cream,
-        borderRadius: 3,
-        border: featured ? "none" : `1px solid ${colors.borderNavy}`,
-        textDecoration: "none",
-        boxShadow: colors.cardShadow,
-        transition: "all 0.2s ease",
-        "&:hover": {
-          borderColor: colors.gold,
-          transform: "translateY(-2px)",
-        },
-      }}
-    >
-      <Typography
-        sx={{
-          fontWeight: 700,
-          color: featured ? colors.white : colors.textDark,
-          mb: description ? 1 : 0,
-        }}
-      >
-        {label}
-      </Typography>
-      {description && (
-        <Typography
-          sx={{
-            fontSize: "0.9rem",
-            color: featured ? "rgba(255,255,255,0.75)" : colors.textMuted,
-            lineHeight: 1.6,
-            mb: 2,
-          }}
-        >
-          {description}
-        </Typography>
-      )}
-      <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 0.5,
-          color: featured ? colors.goldLight : colors.primary,
-        }}
-      >
-        <Typography sx={{ fontSize: "0.85rem", fontWeight: 600 }}>Explore</Typography>
-        <ArrowForwardIcon sx={{ fontSize: 16 }} />
-      </Box>
-    </Box>
+    <Link href={href} className={cls} onPointerMove={spotlight}>
+      {body}
+    </Link>
   );
 }

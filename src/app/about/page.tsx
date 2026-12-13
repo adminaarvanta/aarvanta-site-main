@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Box, Typography } from "@mui/material";
 import PageHero from "@/components/ui/PageHero";
 import SectionShell from "@/components/ui/sections/SectionShell";
-import SectionHeader from "@/components/ui/sections/SectionHeader";
-import { aboutPage, aboutValues } from "@/lib/content";
-import { colors } from "@/lib/theme";
+import { Reveal } from "@/components/cinematic/bits";
+import { CtaBand, SectionHead, Stagger, StaggerItem } from "@/components/site/blocks";
+import { aarvantaOs, aboutPage, aboutValues } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -15,73 +14,43 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <>
-      <PageHero
-        mode="editorial"
-        eyebrow="About"
-        title={aboutPage.headline}
-        subtitle={aboutPage.mission}
-      />
+      <PageHero mode="editorial" eyebrow="About" title={aboutPage.headline} subtitle={aboutPage.mission} />
 
-      <SectionShell variant="editorial" maxWidth="md">
-        <Typography
-          sx={{
-            fontSize: { xs: "1.05rem", md: "1.15rem" },
-            lineHeight: 1.9,
-            color: colors.textMuted,
-            mb: 2,
-          }}
-        >
-          {aboutPage.intro}
-        </Typography>
-        <Typography
-          sx={{
-            fontSize: { xs: "1.05rem", md: "1.15rem" },
-            lineHeight: 1.9,
-            color: colors.textDark,
-            mb: 2,
-            borderLeft: `3px solid ${colors.gold}`,
-            pl: 2.5,
-          }}
-        >
-          {aboutPage.problem}
-        </Typography>
-        <Typography
-          sx={{
-            fontSize: { xs: "1.05rem", md: "1.15rem" },
-            lineHeight: 1.9,
-            color: colors.textMuted,
-          }}
-        >
-          {aboutPage.mission}
-        </Typography>
+      <SectionShell maxWidth="md">
+        <Reveal>
+          <p className="cx-lede">{aboutPage.intro}</p>
+        </Reveal>
+        <Reveal delay={0.1}>
+          <blockquote className="cx-quote">{aboutPage.problem}</blockquote>
+        </Reveal>
+        <Reveal delay={0.15}>
+          <p className="cx-lede">{aboutPage.mission}</p>
+        </Reveal>
       </SectionShell>
 
-      <SectionShell variant="mist" maxWidth={false} containerSx={{ maxWidth: 1100 }}>
-        <SectionHeader title="Our Values" />
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
-            gap: 3,
-          }}
-        >
-          {aboutValues.map((value) => (
-            <Box
-              key={value.title}
-              sx={{
-                py: 2,
-                borderTop: `2px solid ${colors.gold}`,
-              }}
-            >
-              <Typography sx={{ fontWeight: 800, color: colors.textDark, mb: 1.5, fontSize: "1.15rem" }}>
-                {value.title}
-              </Typography>
-              <Typography sx={{ color: colors.textMuted, lineHeight: 1.8 }}>
-                {value.description}
-              </Typography>
-            </Box>
+      <SectionShell variant="mist">
+        <SectionHead eyebrow="What we believe" title="Our values." accent="values." center />
+        <Stagger className="cx-grid">
+          {aboutValues.map((v, i) => (
+            <StaggerItem key={v.title}>
+              <div className={`cx-box ${i === 1 ? "navy" : ""}`} style={{ height: "100%" }}>
+                <span className="num">{String(i + 1).padStart(2, "0")}</span>
+                <h3>{v.title}</h3>
+                <p>{v.description}</p>
+              </div>
+            </StaggerItem>
           ))}
-        </Box>
+        </Stagger>
+      </SectionShell>
+
+      <SectionShell>
+        <CtaBand
+          title="Build your business on one system."
+          accent="one system."
+          body="Start free on Aarvanta OS, or talk to our team about what you'd like to replace."
+          primary={{ label: "Start free", href: aarvantaOs.startUrl }}
+          secondary={{ label: "Contact us", href: "/contact" }}
+        />
       </SectionShell>
     </>
   );

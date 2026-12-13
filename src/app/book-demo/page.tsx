@@ -1,82 +1,52 @@
 import type { Metadata } from "next";
-import { Box, Typography } from "@mui/material";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutlineOutlined";
 import PageHero from "@/components/ui/PageHero";
 import ContactForm from "@/components/forms/ContactForm";
 import SectionShell from "@/components/ui/sections/SectionShell";
-import { colors } from "@/lib/theme";
+import { Reveal } from "@/components/cinematic/bits";
+import { SectionHead } from "@/components/site/blocks";
 
 export const metadata: Metadata = {
   title: "Book a Demo",
-  description:
-    "Book a demo with AARVANTA to explore AI infrastructure built for real businesses.",
+  description: "Book a demo with AARVANTA to explore AI infrastructure built for real businesses.",
 };
 
-const demoBenefits = [
-  "Personalized walkthrough of the AARVANTA ecosystem",
-  "Industry-specific use case discussion",
-  "Custom infrastructure recommendations",
-  "No obligation strategy consultation",
+const steps = [
+  { title: "A personalised walkthrough", sub: "We show you the Aarvanta platform using your kind of business, not a generic script." },
+  { title: "Your use cases, discussed", sub: "Bring the workflows that eat your week. We map them onto CRM, automation and AI employees." },
+  { title: "Clear recommendations", sub: "You leave with what to set up first, what it replaces and which plan fits." },
+  { title: "No obligation", sub: "It's a strategy conversation. Start free any time, or not at all." },
 ];
 
 export default function BookDemoPage() {
   return (
     <>
       <PageHero
-        mode="marketing"
         eyebrow="Demo"
         title="See AARVANTA in Action."
-        subtitle="Book a personalized demo to explore how our AI infrastructure can transform your business operations."
+        subtitle="Book a personalised demo and see how one AI operating system can run your sales, operations and communication."
       />
 
-      <SectionShell variant="paper" maxWidth={false} containerSx={{ maxWidth: 1100 }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "0.9fr 1.1fr" },
-            gap: { xs: 4, md: 6 },
-            alignItems: "start",
-          }}
-        >
-          <Box>
-            <Typography
-              sx={{ color: colors.textDark, mb: 3, fontSize: "1.5rem", fontWeight: 800 }}
-            >
-              What to Expect
-            </Typography>
-            {demoBenefits.map((benefit) => (
-              <Box
-                key={benefit}
-                sx={{ display: "flex", alignItems: "flex-start", gap: 2, mb: 2.5 }}
-              >
-                <CheckCircleOutlineIcon sx={{ color: colors.gold, mt: 0.3 }} />
-                <Typography sx={{ color: colors.softCharcoal, lineHeight: 1.7 }}>
-                  {benefit}
-                </Typography>
-              </Box>
-            ))}
-          </Box>
-
-          <Box
-            sx={{
-              p: { xs: 3, md: 5 },
-              borderRadius: "0 16px 16px 0",
-              bgcolor: colors.cream,
-              border: `1px solid ${colors.borderNavy}`,
-              borderLeft: `4px solid ${colors.gold}`,
-              boxShadow: colors.cardShadow,
-            }}
-          >
-            <Typography sx={{ color: colors.textDark, mb: 3, fontWeight: 800, fontSize: "1.25rem" }}>
-              Schedule Your Demo
-            </Typography>
-            <ContactForm
-              submitLabel="Book a Demo"
-              showTeamSize={true}
-              formSubject="New demo request — aarvanta.co"
-            />
-          </Box>
-        </Box>
+      <SectionShell maxWidth={1200}>
+        <div className="cx-split">
+          <div>
+            <SectionHead eyebrow="What to expect" title="Thirty minutes, well spent." accent="well spent." />
+            <ol className="cx-steps">
+              {steps.map((s, i) => (
+                <Reveal as="li" key={s.title} delay={i * 0.08}>
+                  <b>{s.title}</b>
+                  <span>{s.sub}</span>
+                </Reveal>
+              ))}
+            </ol>
+          </div>
+          <Reveal>
+            <div className="cx-box gold">
+              <h3>Schedule your demo</h3>
+              <p style={{ marginBottom: 26 }}>Pick what you&apos;re interested in and we&apos;ll tailor the session.</p>
+              <ContactForm submitLabel="Book my demo" showTeamSize formSubject="New demo request — aarvanta.co" />
+            </div>
+          </Reveal>
+        </div>
       </SectionShell>
     </>
   );
