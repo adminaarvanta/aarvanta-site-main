@@ -1,0 +1,7 @@
+1:"$Sreact.fragment"
+2:I[77938,["/aarvanta-site-main/_next/static/chunks/0trtsfqfer6lx.js","/aarvanta-site-main/_next/static/chunks/06pdisbw~e.yy.js","/aarvanta-site-main/_next/static/chunks/0d3shmwh5_nmn.js","/aarvanta-site-main/_next/static/chunks/0s~au9pycfoit.js"],"default"]
+3:I[75208,["/aarvanta-site-main/_next/static/chunks/0trtsfqfer6lx.js","/aarvanta-site-main/_next/static/chunks/06pdisbw~e.yy.js","/aarvanta-site-main/_next/static/chunks/0d3shmwh5_nmn.js","/aarvanta-site-main/_next/static/chunks/0s~au9pycfoit.js"],"PillLink"]
+4:I[97367,["/aarvanta-site-main/_next/static/chunks/0trtsfqfer6lx.js","/aarvanta-site-main/_next/static/chunks/06pdisbw~e.yy.js","/aarvanta-site-main/_next/static/chunks/0d3shmwh5_nmn.js"],"OutletBoundary"]
+5:"$Sreact.suspense"
+0:{"rsc":["$","$1","c",{"children":[["$","$L2",null,{"eyebrow":"Error 404","title":"This page took a wrong turn.","accent":"a wrong turn.","subtitle":"The page you're looking for has moved or never existed. Let's get you back on track.","children":["$","div",null,{"className":"cx-acts","children":[["$","$L3",null,{"href":"/","children":"Back to home"}],["$","$L3",null,{"href":"/contact","variant":"ghost","icon":false,"children":"Contact us"}]]}]}],[["$","script","script-0",{"src":"/aarvanta-site-main/_next/static/chunks/0s~au9pycfoit.js","async":true}]],["$","$L4",null,{"children":["$","$5",null,{"name":"Next.MetadataOutlet","children":"$@6"}]}]]}],"isPartial":false,"staleTime":300,"varyParams":null,"buildId":"JQPmWz5n_V7spUb1wu2lq"}
+6:null
