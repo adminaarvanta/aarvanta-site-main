@@ -1,114 +1,31 @@
-import { Box, Container, Typography } from "@mui/material";
+"use client";
+
+import { useEffect, useState } from "react";
 import PageHero from "./PageHero";
 import type { LegalBlock, LegalSection } from "@/lib/legal-content";
-import { colors } from "@/lib/theme";
 
-const bodySx = {
-  color: colors.softCharcoal,
-  lineHeight: 1.9,
-  fontSize: { xs: "1rem", md: "1.05rem" },
-};
+const slug = (s: string, i: number) => `s${i + 1}-${s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
 
-const listSx = {
-  pl: 3,
-  my: 1.5,
-  "& li": {
-    color: colors.softCharcoal,
-    lineHeight: 1.9,
-    mb: 0.75,
-    fontSize: { xs: "1rem", md: "1.05rem" },
-  },
-};
-
-function LegalBlockContent({ block }: { block: LegalBlock }) {
-  if (block.kind === "paragraph") {
-    return <Typography sx={{ ...bodySx, mb: 1.5 }}>{block.text}</Typography>;
-  }
-
+function Block({ block }: { block: LegalBlock }) {
+  if (block.kind === "paragraph") return <p>{block.text}</p>;
   if (block.kind === "list") {
     return (
-      <Box component="ul" sx={listSx}>
+      <ul>
         {block.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
-      </Box>
+      </ul>
     );
   }
-
   return (
-    <Box sx={{ mb: 2 }}>
-      <Typography
-        component="h3"
-        sx={{
-          fontWeight: 600,
-          color: colors.textDark,
-          fontSize: { xs: "1rem", md: "1.05rem" },
-          mb: 1,
-        }}
-      >
-        {block.title}
-      </Typography>
-      <Box component="ul" sx={{ ...listSx, my: 0 }}>
+    <>
+      <h3>{block.title}</h3>
+      <ul>
         {block.items.map((item) => (
           <li key={item}>{item}</li>
         ))}
-      </Box>
-    </Box>
-  );
-}
-
-function LegalSectionContent({
-  section,
-  index,
-}: {
-  section: LegalSection;
-  index: number;
-}) {
-  return (
-    <Box
-      component="section"
-      sx={{
-        mb: 5,
-        pb: 5,
-        borderBottom: `1px solid ${colors.borderNavy}`,
-        "&:last-child": { borderBottom: "none", pb: 0, mb: 0 },
-      }}
-    >
-      <Box sx={{ display: "flex", alignItems: "baseline", gap: 1.5, mb: 2 }}>
-        <Typography
-          sx={{
-            color: colors.gold,
-            fontWeight: 800,
-            fontSize: "0.85rem",
-            letterSpacing: "0.08em",
-            flexShrink: 0,
-          }}
-        >
-          {String(index + 1).padStart(2, "0")}
-        </Typography>
-        <Typography
-          component="h2"
-          className="font-serif"
-          sx={{
-            fontSize: { xs: "1.25rem", md: "1.4rem" },
-            color: colors.textDark,
-          }}
-        >
-          {section.title}
-        </Typography>
-      </Box>
-      <Box
-        sx={{
-          borderLeft: `2px solid ${colors.borderNavy}`,
-          pl: 2.5,
-          ml: 0.5,
-        }}
-      >
-        {section.blocks.map((block, blockIndex) => (
-          <LegalBlockContent key={`${section.title}-${blockIndex}`} block={block} />
-        ))}
-      </Box>
-    </Box>
+      </ul>
+    </>
   );
 }
 
@@ -119,41 +36,67 @@ type LegalPageProps = {
   sections?: LegalSection[];
 };
 
-export default function LegalPage({
-  title,
-  lastUpdated,
-  content,
-  sections,
-}: LegalPageProps) {
+/** Policy page: editorial hero, sticky contents with scroll-spy, readable numbered sections. */
+export default function LegalPage({ title, lastUpdated, content, sections }: LegalPageProps) {
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (!sections?.length) return;
+    const els = sections.map((s, i) => document.getElementById(slug(s.title, i))).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible[0]) setActive(els.indexOf(visible[0].target as HTMLElement));
+      },
+      { rootMargin: "-20% 0px -65% 0px" },
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [sections]);
+
   return (
     <>
       <PageHero mode="editorial" title={title} eyebrow="Legal" />
-      <Box sx={{ py: { xs: 6, md: 10 }, bgcolor: colors.cream }}>
-        <Container maxWidth="md" sx={{ px: { xs: 2, md: 3 }, maxWidth: 760 }}>
-          {lastUpdated && (
-            <Typography
-              sx={{
-                color: colors.textMuted,
-                fontSize: "0.95rem",
-                mb: 4,
-                pb: 3,
-                borderBottom: `1px solid ${colors.borderNavy}`,
-              }}
-            >
-              Last Updated: {lastUpdated}
-            </Typography>
-          )}
-          {sections ? (
-            sections.map((section, index) => (
-              <LegalSectionContent key={section.title} section={section} index={index} />
-            ))
+      <section className="cx-sec">
+        <div className="cx-wrap">
+          {sections?.length ? (
+            <div className="cx-legal-grid">
+              <aside className="cx-toc" aria-label="On this page">
+                <h4>On this page</h4>
+                <ol>
+                  {sections.map((s, i) => (
+                    <li key={s.title}>
+                      <a href={`#${slug(s.title, i)}`} className={i === active ? "on" : ""}>
+                        <small>{String(i + 1).padStart(2, "0")}</small>
+                        {s.title}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+              <article className="cx-prose">
+                {lastUpdated ? <span className="cx-updated">Last updated {lastUpdated}</span> : null}
+                {sections.map((s, i) => (
+                  <section key={s.title} id={slug(s.title, i)} className="cx-lsec">
+                    <h2>
+                      <small>{String(i + 1).padStart(2, "0")}</small>
+                      {s.title}
+                    </h2>
+                    {s.blocks.map((b, bi) => (
+                      <Block key={`${s.title}-${bi}`} block={b} />
+                    ))}
+                  </section>
+                ))}
+              </article>
+            </div>
           ) : (
-            <Typography variant="body1" sx={bodySx}>
-              {content}
-            </Typography>
+            <article className="cx-prose" style={{ maxWidth: 760 }}>
+              {lastUpdated ? <span className="cx-updated">Last updated {lastUpdated}</span> : null}
+              <p>{content}</p>
+            </article>
           )}
-        </Container>
-      </Box>
+        </div>
+      </section>
     </>
   );
 }

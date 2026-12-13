@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { Box, Chip } from "@mui/material";
 import PageHero from "@/components/ui/PageHero";
-import NavButton from "@/components/ui/NavButton";
 import SectionShell from "@/components/ui/sections/SectionShell";
 import ProductTile from "@/components/ui/sections/ProductTile";
-import { products } from "@/lib/content";
-import { colors } from "@/lib/theme";
+import { CtaBand, PillLink, SectionHead, Stagger, StaggerItem } from "@/components/site/blocks";
+import { aarvantaOs, coreProducts, products } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Products",
@@ -13,52 +11,54 @@ export const metadata: Metadata = {
     "AARVANTA product ecosystem — LeadOS, WhatsAppOS, VoiceOS, SiteOS, ContentOS, and CRMOS designed to work together.",
 };
 
+const hrefFor = (shortName: string) => coreProducts.find((p) => p.name === shortName)?.href ?? "/platform";
+
 export default function ProductsPage() {
   return (
     <>
       <PageHero
-        mode="marketing"
         eyebrow="Platform"
         title="Products Designed to Work Together."
+        accent="Work Together."
         subtitle="Interconnected AI systems forming one complete business infrastructure."
-      />
+      >
+        <div className="cx-acts">
+          <PillLink href={aarvantaOs.startUrl}>Start free</PillLink>
+          <PillLink href="/pricing" variant="ghost" icon={false}>
+            See pricing
+          </PillLink>
+        </div>
+      </PageHero>
 
-      <SectionShell variant="tileGrid" maxWidth={false} containerSx={{ maxWidth: 1200 }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)", lg: "repeat(3, 1fr)" },
-            gap: 2.5,
-          }}
-        >
-          {products.map((product, index) => (
-            <Box key={product.id} id={product.id} sx={{ scrollMarginTop: 100 }}>
-              <ProductTile
-                name={product.name}
-                description={product.description}
-                href={`/products#${product.id}`}
-                featured={index === 2}
-              />
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5 }}>
-                {product.features.map((feature) => (
-                  <Chip
-                    key={feature}
-                    label={feature}
-                    size="small"
-                    variant="outlined"
-                    sx={{ borderColor: colors.borderNavy }}
-                  />
-                ))}
-              </Box>
-            </Box>
+      <SectionShell variant="mist">
+        <SectionHead eyebrow="The suite" title="One login. Every product." accent="Every product." />
+        <Stagger className="cx-grid">
+          {products.map((p, i) => (
+            <StaggerItem key={p.id}>
+              <div id={p.id} style={{ height: "100%", scrollMarginTop: 110 }}>
+                <ProductTile
+                  name={p.shortName}
+                  description={p.description.replace(/\s*Coming Soon\.?$/i, "")}
+                  href={hrefFor(p.shortName)}
+                  features={p.features}
+                  comingSoon={p.id === "financeos"}
+                  featured={i === 2}
+                  index={i}
+                />
+              </div>
+            </StaggerItem>
           ))}
-        </Box>
+        </Stagger>
+      </SectionShell>
 
-        <Box sx={{ textAlign: "center", mt: 6 }}>
-          <NavButton href="/book-demo" variant="contained" color="primary" size="large">
-            Book a Demo
-          </NavButton>
-        </Box>
+      <SectionShell>
+        <CtaBand
+          title="See every product in one demo."
+          accent="in one demo."
+          body="We'll walk you through the suite using your kind of business."
+          primary={{ label: "Book a demo", href: "/book-demo" }}
+          secondary={{ label: "Start free", href: aarvantaOs.startUrl }}
+        />
       </SectionShell>
     </>
   );

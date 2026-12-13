@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Box, Typography } from "@mui/material";
 import PageHero from "@/components/ui/PageHero";
-import NavButton from "@/components/ui/NavButton";
 import SectionShell from "@/components/ui/sections/SectionShell";
-import SectionHeader from "@/components/ui/sections/SectionHeader";
 import LinkTile from "@/components/ui/sections/LinkTile";
+import { Reveal } from "@/components/cinematic/bits";
+import { CtaBand, PillLink, SectionHead, Stagger, StaggerItem } from "@/components/site/blocks";
 import { subPages } from "@/lib/site-navigation";
-import { colors } from "@/lib/theme";
+import { aarvantaOs } from "@/lib/content";
 
 const SECTIONS = ["platform", "solutions", "partners", "resources", "orbit", "fluentra", "nuri", "developers"] as const;
 type Section = (typeof SECTIONS)[number];
@@ -19,9 +18,7 @@ function isSection(value: string): value is Section {
 }
 
 export function generateStaticParams() {
-  return SECTIONS.flatMap((section) =>
-    Object.keys(subPages[section] ?? {}).map((slug) => ({ section, slug })),
-  );
+  return SECTIONS.flatMap((section) => Object.keys(subPages[section] ?? {}).map((slug) => ({ section, slug })));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -32,6 +29,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: page.title, description: page.description };
 }
 
+const label = (s: string) => s[0].toUpperCase() + s.slice(1);
+
 export default async function SubPage({ params }: Props) {
   const { section, slug } = await params;
   if (!isSection(section)) notFound();
@@ -41,70 +40,59 @@ export default async function SubPage({ params }: Props) {
   const related = Object.entries(subPages[section] ?? {})
     .filter(([key]) => key !== slug)
     .slice(0, 4)
-    .map(([key, p]) => ({
-      label: p.title,
-      href: `/${section}/${key}`,
-      description: p.description,
-    }));
+    .map(([key, p]) => ({ label: p.title, href: `/${section}/${key}`, description: p.description }));
+
+  const isPartner = section === "partners";
 
   return (
     <>
-      <PageHero mode="marketing" eyebrow={section} title={page.title} subtitle={page.description}>
-        <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mt: 3 }}>
-          <NavButton href="/book-demo" variant="contained" color="primary" size="large">
-            Start Free
-          </NavButton>
-          <NavButton href="/contact" variant="outlined" color="primary" size="large">
-            Contact Us
-          </NavButton>
-        </Box>
+      <PageHero eyebrow={label(section)} title={page.title} subtitle={page.description}>
+        <div className="cx-acts">
+          <PillLink href={isPartner ? "/contact" : aarvantaOs.startUrl}>{isPartner ? "Apply now" : "Start free"}</PillLink>
+          <PillLink href="/contact" variant="ghost" icon={false}>
+            Contact us
+          </PillLink>
+        </div>
       </PageHero>
 
-      <SectionShell variant="goldEdge" maxWidth="md">
-        <Typography
-          sx={{
-            color: colors.gold,
-            fontWeight: 700,
-            fontSize: "0.75rem",
-            letterSpacing: "0.1em",
-            textTransform: "uppercase",
-            mb: 1.5,
-          }}
-        >
-          Overview
-        </Typography>
-        <Typography sx={{ color: colors.textDark, lineHeight: 1.85, fontSize: "1.05rem" }}>
-          {page.description}
-        </Typography>
+      <SectionShell maxWidth="md">
+        <Reveal>
+          <div className="cx-box gold">
+            <span className="num">Overview</span>
+            <p className="cx-lede" style={{ margin: 0 }}>
+              {page.description}
+            </p>
+          </div>
+        </Reveal>
       </SectionShell>
 
-      {related.length > 0 && (
-        <SectionShell variant="tileGrid" maxWidth={false} containerSx={{ maxWidth: 1000 }}>
-          <SectionHeader
-            align="left"
+      {related.length > 0 ? (
+        <SectionShell variant="mist">
+          <SectionHead
             eyebrow="Related"
-            title="More in this area"
+            title="More in this area."
+            accent="this area."
             subtitle="Continue exploring connected pages in this section."
           />
-          <Box
-            sx={{
-              display: "grid",
-              gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
-              gap: 2,
-            }}
-          >
-            {related.map((item, index) => (
-              <LinkTile
-                key={item.href}
-                label={item.label}
-                href={item.href}
-                description={item.description}
-                featured={index === 0}
-              />
+          <Stagger className="cx-grid c2">
+            {related.map((r, i) => (
+              <StaggerItem key={r.href}>
+                <LinkTile label={r.label} href={r.href} description={r.description} index={i} featured={i === 0} />
+              </StaggerItem>
             ))}
-          </Box>
+          </Stagger>
         </SectionShell>
-      )}
+      ) : null}
+
+      <SectionShell>
+        <CtaBand
+          title="See it running in your business."
+          accent="your business."
+          body="Book a walkthrough, or start free and explore at your own pace."
+          primary={{ label: "Book a demo", href: "/book-demo" }}
+          secondary={{ label: "Start free", href: aarvantaOs.startUrl }}
+        />
+      </SectionShell>
     </>
   );
 }

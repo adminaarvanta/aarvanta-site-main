@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { Box, Typography } from "@mui/material";
-import EmailIcon from "@mui/icons-material/Email";
-import LocationOnIcon from "@mui/icons-material/LocationOn";
+import Link from "next/link";
 import PageHero from "@/components/ui/PageHero";
 import ContactForm from "@/components/forms/ContactForm";
 import SectionShell from "@/components/ui/sections/SectionShell";
+import { Reveal } from "@/components/cinematic/bits";
+import { SectionHead } from "@/components/site/blocks";
 import { contactPage } from "@/lib/content";
-import { colors } from "@/lib/theme";
 
 export const metadata: Metadata = {
   title: "Contact",
@@ -17,97 +16,52 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <>
-      <PageHero mode="marketing" eyebrow="Contact" title={contactPage.headline} />
+      <PageHero
+        eyebrow="Contact"
+        title={contactPage.headline}
+        subtitle="Tell us what you run today and what you want to fix. A real person reads every message and replies within one working day."
+      />
 
-      <SectionShell variant="paper" maxWidth={false} containerSx={{ maxWidth: 1100 }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "0.9fr 1.1fr" },
-            gap: { xs: 4, md: 6 },
-            alignItems: "start",
-          }}
-        >
-          <Box>
-            <Typography
-              sx={{ color: colors.textDark, mb: 3, fontSize: "1.5rem", fontWeight: 800 }}
-            >
-              Get in Touch
-            </Typography>
-            <Typography sx={{ color: colors.textMuted, lineHeight: 1.8, mb: 4 }}>
-              Whether you&apos;re exploring AI infrastructure for your business or interested in our
-              partner program, we&apos;d love to hear from you.
-            </Typography>
-
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <Box
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: "10px",
-                    bgcolor: colors.goldTint,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <EmailIcon sx={{ color: colors.primary }} />
-                </Box>
-                <Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                    Email
-                  </Typography>
-                  <Typography
-                    component="a"
-                    href="mailto:admin@aarvanta.co"
-                    sx={{
-                      color: colors.textMuted,
-                      textDecoration: "none",
-                      "&:hover": { color: colors.goldDark },
-                    }}
-                  >
-                    admin@aarvanta.co
-                  </Typography>
-                </Box>
-              </Box>
-              <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-                <Box
-                  sx={{
-                    width: 44,
-                    height: 44,
-                    borderRadius: "10px",
-                    bgcolor: colors.goldTint,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  <LocationOnIcon sx={{ color: colors.primary }} />
-                </Box>
-                <Box>
-                  <Typography variant="subtitle2" sx={{ fontWeight: 600 }}>
-                    Location
-                  </Typography>
-                  <Typography sx={{ color: colors.textMuted }}>United Kingdom</Typography>
-                </Box>
-              </Box>
-            </Box>
-          </Box>
-
-          <Box
-            sx={{
-              p: { xs: 3, md: 5 },
-              borderRadius: "0 16px 16px 0",
-              bgcolor: colors.cream,
-              border: `1px solid ${colors.borderNavy}`,
-              borderLeft: `4px solid ${colors.gold}`,
-              boxShadow: colors.cardShadow,
-            }}
-          >
-            <ContactForm submitLabel={contactPage.formCta} />
-          </Box>
-        </Box>
+      <SectionShell maxWidth={1200}>
+        <div className="cx-split">
+          <div>
+            <SectionHead
+              eyebrow="Get in touch"
+              title="We'd love to hear from you."
+              accent="hear from you."
+              subtitle="Whether you're exploring Aarvanta OS for your business or interested in our partner programme, start here."
+            />
+            <div className="cx-info">
+              <a href="mailto:admin@aarvanta.co">
+                <i aria-hidden="true">✉</i>
+                <small>Email</small>
+                <b>admin@aarvanta.co</b>
+              </a>
+              <div>
+                <i aria-hidden="true">⌖</i>
+                <small>Location</small>
+                <b>United Kingdom</b>
+              </div>
+              <div>
+                <i aria-hidden="true">◷</i>
+                <small>Response time</small>
+                <b>Within one working day</b>
+              </div>
+              <Link href="/partners">
+                <i aria-hidden="true">✦</i>
+                <small>Partners</small>
+                <b>Explore the partner programme</b>
+              </Link>
+            </div>
+          </div>
+          <Reveal>
+            <div className="cx-box gold">
+              <h3>{contactPage.formCta}</h3>
+              <p style={{ marginBottom: 26 }}>Share a few details and we&apos;ll come back with a clear next step.</p>
+              <ContactForm submitLabel={contactPage.formCta} />
+            </div>
+          </Reveal>
+        </div>
       </SectionShell>
     </>
   );

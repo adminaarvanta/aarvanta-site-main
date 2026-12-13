@@ -1,27 +1,14 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
-import ThemeRegistry from "@/components/layout/ThemeRegistry";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import SiteShell from "@/components/layout/SiteShell";
-import ChatFab from "@/components/layout/ChatFab";
 import ScrollManager from "@/components/layout/ScrollManager";
+import SiteHeader from "@/components/site/SiteHeader";
+import SiteFooter from "@/components/site/SiteFooter";
+import ChatBubble from "@/components/site/ChatBubble";
+import { cxFontVars } from "@/components/cinematic/fonts";
 import { siteOrigin, withBasePath } from "@/lib/basePath";
 import { siteConfig, seoKeywords } from "@/lib/content";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const playfair = Playfair_Display({
-  variable: "--font-playfair",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
+import "@/components/cinematic/cinematic.css";
+import "@/components/site/site.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteOrigin()),
@@ -84,17 +71,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${playfair.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <ThemeRegistry>
+    <html lang="en" className={`${cxFontVars} h-full antialiased`}>
+      <body className="min-h-full">
+        <div className="cx cx-site">
           <ScrollManager />
-          <Header />
-          <SiteShell>
-            <main className="flex-1">{children}</main>
-          </SiteShell>
-          <Footer />
-          <ChatFab />
-        </ThemeRegistry>
+          <SiteHeader />
+          <main id="main">{children}</main>
+          <SiteFooter />
+          <ChatBubble />
+        </div>
       </body>
     </html>
   );

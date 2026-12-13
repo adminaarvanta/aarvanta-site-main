@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Box } from "@mui/material";
 import PageHero from "@/components/ui/PageHero";
 import BlogPostCard from "@/components/ui/BlogPostCard";
 import SectionShell from "@/components/ui/sections/SectionShell";
+import { SectionHead, Stagger, StaggerItem } from "@/components/site/blocks";
 import { blogPosts } from "@/lib/content";
 
 export const metadata: Metadata = {
@@ -18,28 +18,19 @@ export default function BlogPage() {
         mode="hub"
         eyebrow="Insights"
         title="Insights for Business Operators."
-        subtitle="Operational insights, automation strategies, and AI implementation guides — not generic AI news."
+        accent="Business Operators."
+        subtitle="Operational insights, automation strategies and AI implementation guides. Not generic AI news."
       />
 
-      <SectionShell variant="editorial" maxWidth={false} containerSx={{ maxWidth: 1000 }}>
-        <Box
-          sx={{
-            display: "grid",
-            gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" },
-            gap: 3,
-          }}
-        >
+      <SectionShell>
+        <SectionHead eyebrow="Latest" title="Fresh from the team." accent="the team." />
+        <Stagger className="cx-grid c2">
           {blogPosts.map((post) => (
-            <BlogPostCard
-              key={post.slug}
-              slug={post.slug}
-              title={post.title}
-              excerpt={post.excerpt}
-              category={post.category}
-              date={post.date}
-            />
+            <StaggerItem key={post.slug}>
+              <BlogPostCard slug={post.slug} title={post.title} excerpt={post.excerpt} category={post.category} date={post.date} />
+            </StaggerItem>
           ))}
-        </Box>
+        </Stagger>
       </SectionShell>
     </>
   );
